@@ -1,0 +1,107 @@
+{%- comment -%}
+  COD Advance popup (app embed). Opens when a customer presses a checkout /
+  "Buy it now" button and lets them choose Cash on delivery (small advance)
+  or Full advance payment (free delivery).
+{%- endcomment -%}
+{{ 'cod-popup.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cod-popup.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign p_adv = block.settings.advance_amount | default: 500
+  assign p_del = block.settings.delivery_fee | default: 300
+  assign cur = block.settings.currency_label | default: 'Rs'
+-%}
+{%- liquid
+  assign rad = block.settings.corner_radius | default: 0
+  assign fnt = ''
+  if block.settings.use_theme_font
+    assign fnt = '--ca-font:inherit;--ca-head-font:inherit;'
+  endif
+  assign ov = block.settings.overlay_color | color_modify: 'alpha', block.settings.overlay_opacity | divided_by: 100.0
+-%}
+<div class="codadv" style="{{ fnt }}--ca-bg:{{ block.settings.bg_color }};--ca-card:{{ block.settings.card_color }};--ca-text:{{ block.settings.text_color }};--ca-strong:{{ block.settings.heading_color }};--ca-muted:{{ block.settings.muted_color }};--ca-accent:{{ block.settings.accent_color }};--ca-accent-text:{{ block.settings.accent_text_color }};--ca-btn-bg:{{ block.settings.button_color }};--ca-btn-text:{{ block.settings.button_text_color }};--ca-free:{{ block.settings.free_color }};--ca-line:{{ block.settings.line_color }};--ca-line-strong:{{ block.settings.line_color }};--ca-overlay:{{ ov }};--ca-radius:{{ rad }}px;--ca-radius-sm:{{ rad | times: 0.6 | round }}px;--ca-radius-xs:{{ rad | times: 0.4 | round }}px;" data-codadv data-advance="{{ p_adv }}" data-delivery="{{ p_del }}" data-cur="{{ cur | escape }}" data-label-adv="{{ block.settings.adv_title | escape }}" data-label-cod="{{ block.settings.cod_title | escape }}" aria-hidden="true">
+  <div class="codadv-bg" data-pay-close></div>
+  <div class="codadv-sheet" role="dialog" aria-modal="true" aria-labelledby="codadv-h" tabindex="-1">
+    <button type="button" class="codadv-x" data-pay-close aria-label="Close">&times;</button>
+    {%- if block.settings.show_kicker -%}<p class="codadv-k">{{ block.settings.kicker }}</p>{%- endif -%}
+    <h2 id="codadv-h" class="codadv-h">{{ block.settings.title }}</h2>
+    {%- if block.settings.show_subtitle -%}<p class="codadv-sub">{{ block.settings.subtitle }}</p>{%- endif -%}
+    <p class="codadv-items"><span>{{ block.settings.lbl_items }}</span><b data-v="items"></b></p>
+    <div class="codadv-opts">
+      <section class="codadv-opt" data-opt="cod">
+        <div class="codadv-head"><h3>{{ block.settings.cod_title }}</h3><span class="codadv-tag" data-t="cod_tag">{{ block.settings.cod_tag }}</span></div>
+        {%- if block.settings.show_descriptions -%}<p class="codadv-desc" data-t="cod_desc">{{ block.settings.cod_desc }}</p>{%- endif -%}
+        <dl class="codadv-rows">
+          <div><dt>{{ block.settings.lbl_now }}</dt><dd data-v="cod_now"></dd></div>
+          <div><dt>{{ block.settings.lbl_delivery }}</dt><dd data-v="cod_del"></dd></div>
+          <div><dt>{{ block.settings.lbl_later }}</dt><dd data-v="cod_later"></dd></div>
+        </dl>
+        <button type="button" class="codadv-go alt" data-pay-pick="cod">{{ block.settings.cod_btn }}</button>
+      </section>
+      <section class="codadv-opt is-best" data-opt="adv">
+        <div class="codadv-head"><h3>{{ block.settings.adv_title }}</h3><span class="codadv-tag">{{ block.settings.adv_tag }}</span></div>
+        {%- if block.settings.show_descriptions -%}<p class="codadv-desc">{{ block.settings.adv_desc }}</p>{%- endif -%}
+        <dl class="codadv-rows">
+          <div><dt>{{ block.settings.lbl_now }}</dt><dd data-v="adv_now"></dd></div>
+          <div><dt>{{ block.settings.lbl_delivery }}</dt><dd class="free">{{ block.settings.lbl_free }}</dd></div>
+          <div><dt>{{ block.settings.lbl_later }}</dt><dd data-v="adv_later"></dd></div>
+        </dl>
+        <button type="button" class="codadv-go" data-pay-pick="adv">{{ block.settings.adv_btn }}</button>
+      </section>
+    </div>
+    {%- if block.settings.show_note -%}<p class="codadv-fine">{{ block.settings.note }}</p>{%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "COD Advance popup",
+  "target": "body",
+  "settings": [
+    { "type": "header", "content": "Amounts" },
+    { "type": "number", "id": "advance_amount", "label": "Advance for Cash on delivery", "default": 500 },
+    { "type": "number", "id": "delivery_fee", "label": "Delivery fee (shown for COD)", "default": 300 },
+    { "type": "text", "id": "currency_label", "label": "Currency label", "default": "Rs" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Popup background", "default": "#0b0b0b" },
+    { "type": "color", "id": "card_color", "label": "Option cards background", "default": "#141414" },
+    { "type": "color", "id": "heading_color", "label": "Headings and prices", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#f3f1eb" },
+    { "type": "color", "id": "muted_color", "label": "Soft text", "default": "#c9c6be" },
+    { "type": "color", "id": "accent_color", "label": "Accent (tags, highlight)", "default": "#ffae00" },
+    { "type": "color", "id": "accent_text_color", "label": "Text on accent", "default": "#000000" },
+    { "type": "color", "id": "button_color", "label": "Button", "default": "#ffffff" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "#000000" },
+    { "type": "color", "id": "free_color", "label": "'FREE' text", "default": "#7be495" },
+    { "type": "color", "id": "line_color", "label": "Borders and dividers", "default": "#2a2a2a" },
+    { "type": "color", "id": "overlay_color", "label": "Background overlay", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay darkness", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 80 },
+    { "type": "header", "content": "Shape, font and what to show" },
+    { "type": "range", "id": "corner_radius", "label": "Corner roundness", "min": 0, "max": 28, "step": 2, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "use_theme_font", "label": "Use my theme's fonts", "default": true },
+        { "type": "checkbox", "id": "show_kicker", "label": "Small heading", "default": true },
+    { "type": "checkbox", "id": "show_subtitle", "label": "Subtitle", "default": true },
+    { "type": "checkbox", "id": "show_descriptions", "label": "Option descriptions (desktop)", "default": true },
+    { "type": "checkbox", "id": "show_note", "label": "Small print", "default": true },
+    { "type": "header", "content": "Texts" },
+    { "type": "text", "id": "kicker", "label": "Small heading", "default": "Before you check out" },
+    { "type": "text", "id": "title", "label": "Title", "default": "How would you like to pay?" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Pick the option that suits you." },
+    { "type": "text", "id": "lbl_items", "label": "Items label", "default": "Your items" },
+    { "type": "text", "id": "lbl_now", "label": "Row: pay now", "default": "Pay now" },
+    { "type": "text", "id": "lbl_delivery", "label": "Row: delivery", "default": "Delivery" },
+    { "type": "text", "id": "lbl_later", "label": "Row: pay later", "default": "Pay when parcel arrives" },
+    { "type": "text", "id": "lbl_free", "label": "Free delivery word", "default": "FREE" },
+    { "type": "header", "content": "Cash on delivery card" },
+    { "type": "text", "id": "cod_title", "label": "Title", "default": "Cash on delivery" },
+    { "type": "text", "id": "cod_tag", "label": "Tag ({advance} = advance amount)", "default": "{advance} ADVANCE" },
+    { "type": "text", "id": "cod_desc", "label": "Description", "default": "Pay a small advance now and the rest to the rider." },
+    { "type": "text", "id": "cod_btn", "label": "Button", "default": "Cash on delivery" },
+    { "type": "header", "content": "Full advance card" },
+    { "type": "text", "id": "adv_title", "label": "Title", "default": "Full advance payment" },
+    { "type": "text", "id": "adv_tag", "label": "Tag", "default": "FREE DELIVERY" },
+    { "type": "text", "id": "adv_desc", "label": "Description", "default": "Pay the full amount now and we deliver for free." },
+    { "type": "text", "id": "adv_btn", "label": "Button", "default": "Pay in advance" },
+    { "type": "text", "id": "note", "label": "Small print", "default": "You can change your choice at checkout by going back." }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,14 @@
+query CartPaymentMethodsTransformRunInput {
+  cart {
+    attribute(key: "Pay mode") { value }
+  }
+  paymentCustomization {
+    metafield(namespace: "$app:payment-customization", key: "function-configuration") {
+      value
+    }
+  }
+  paymentMethods {
+    id
+    name
+  }
+}
