@@ -104,12 +104,14 @@ export default function Index() {
         <s-paragraph>These run inside Shopify checkout, so customers cannot skip them.</s-paragraph>
         <s-stack direction="block" gap="base">
           {KINDS.map((k) => (
-            <s-stack key={k.kind} direction="inline" gap="base" alignItems="center">
-              <s-badge tone={state[k.kind].enabled ? "success" : "warning"}>{state[k.kind].enabled ? "On" : "Off"}</s-badge>
-              <s-text>
+            <div key={k.kind} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+              <span style={{ flexShrink: 0 }}>
+                <s-badge tone={state[k.kind].enabled ? "success" : "warning"}>{state[k.kind].enabled ? "On" : "Off"}</s-badge>
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <strong>{k.title}.</strong> {k.text}
-              </s-text>
-            </s-stack>
+              </div>
+            </div>
           ))}
           <fetcher.Form method="post">
             <input type="hidden" name="intent" value={allOn ? "off" : "on"} />
